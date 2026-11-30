@@ -1,5 +1,3 @@
-#include <MemoryUsage.h>
-
 #include "QameleO_SD.h"
 #include "QameleO_Fan.h"
 #include "DataMessage.h"
@@ -143,11 +141,12 @@ void loop() {
 // ============================================================================
 // Synchronisation de l'heure Unix avec le module GSM
 // ============================================================================
-  // = Calcul du temps écoulé depuis la dernière réception de l'heure Unix
-  long tmpTime = millis() - myGSM.getNbUnixTimeReceive() * 60000UL * RECEIVE_UNIXTIME_PERIOD;
+  static unsigned long nextTimeSync = 0;
 
-  // Si tmpTime est supérieur ou égal à 0, on demande l'heure Unix au module GSM
-  if (tmpTime >= 0) {
+  // synchronisation de l'heure
+  if ((long)(millis() - nextTimeSync) >= 0) {
+    nextTimeSync = millis() + 60000UL * RECEIVE_UNIXTIME_PERIOD;
+
     if (myGSM.requestUnixTime()) {
       myGSM.loopFor(10000);               // laisse 10 s pour recevoir le message MQTT
       if (myGSM.getNbUnixTimeReceive() > 0) {
@@ -164,9 +163,11 @@ void loop() {
 // ============================================================================
 // Gestion de l'envoi des mesures via GSM
 // ============================================================================
-  tmpTime = millis() - myGSM.getNbSendMeasure() * 60000UL * SEND_PERIOD;
-  if (tmpTime >= 0) {
-    myGSM.addOneSendMeasure();
+  static unsigned long nextSend = 0;
+
+  // envoi
+  if ((long)(millis() - nextSend) >= 0) {
+    nextSend = millis() + 60000UL * SEND_PERIOD;
 
     if (!mySD.hasPendingMessages()) {
       Serial.println(F("There are no data to send"));
