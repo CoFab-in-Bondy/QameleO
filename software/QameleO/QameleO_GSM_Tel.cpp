@@ -77,7 +77,7 @@ bool QameleO_GSM_Tel::sendData(const char * msg) {
     return false;
   }
 
-  addOneSendMeasure();
+  //addOneSendMeasure();
 
   return true;
 }
