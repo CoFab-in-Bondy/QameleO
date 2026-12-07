@@ -66,19 +66,6 @@
 
 
 // ============================================================================
-// COMMANDE DE RESET
-// ============================================================================
-
-/**
- * @brief Commande AT utilisée pour redémarrer le module.
- *
- * Peut être redéfinie si un firmware préfère une autre commande.
- */
-#define TEL_RESET_COMMAND "AT+RESET"
-
-
-
-// ============================================================================
 // MACROS DE LOG
 // ============================================================================
 
@@ -173,21 +160,6 @@
 
 
 // ============================================================================
-// RÉPONSES AT STANDARD
-// ============================================================================
-
-/**
- * @brief Réponse AT indiquant un succès.
- */
-#define TEL_RESPONSE_OK "OK"
-
-/**
- * @brief Réponse AT indiquant une erreur.
- */
-#define TEL_RESPONSE_ERROR "ERROR"
-
-
-// ============================================================================
 // RETRY
 // ============================================================================
 
@@ -231,32 +203,44 @@
 /**
  * @brief Taille du buffer de réception brut.
  */
+#ifndef TEL_RX_BUFFER_SIZE
 #define TEL_RX_BUFFER_SIZE 256
+#endif
 
 /**
  * @brief Taille maximale d’une ligne lue depuis le modem.
  */
+#ifndef TEL_LINE_BUFFER_SIZE
 #define TEL_LINE_BUFFER_SIZE 256
+#endif
 
 /**
  * @brief Taille maximale d’une commande AT construite.
  */
+#ifndef TEL_CMD_BUFFER_SIZE
 #define TEL_CMD_BUFFER_SIZE 256
+#endif
 
 /**
- * @brief Taille maximale du corps HTTP.
+ * @brief Taille maximale du topic MQTT (messages entrants, cf. TEL_MQTT_Message).
+ *
+ * Valeur volontairement réduite par défaut (les topics usuels font
+ * quelques caractères) : ce buffer est recréé sur la pile à chaque
+ * message MQTT reçu. Augmentez-la si vous recevez des topics plus longs.
  */
-#define TEL_HTTP_BODY_SIZE 1024
+#ifndef TEL_MQTT_TOPIC_SIZE
+#define TEL_MQTT_TOPIC_SIZE 32
+#endif
 
 /**
- * @brief Taille maximale du topic MQTT.
+ * @brief Taille maximale du payload MQTT (messages entrants, cf. TEL_MQTT_Message).
+ *
+ * Valeur volontairement réduite par défaut. Augmentez-la si vous recevez
+ * des messages entrants plus longs que 128 caractères.
  */
-#define TEL_MQTT_TOPIC_SIZE 128
-
-/**
- * @brief Taille maximale du payload MQTT.
- */
-#define TEL_MQTT_PAYLOAD_SIZE 512
+#ifndef TEL_MQTT_PAYLOAD_SIZE
+#define TEL_MQTT_PAYLOAD_SIZE 128
+#endif
 
 
 // ============================================================================
@@ -289,13 +273,32 @@
 #define TEL_MQTT_CONNECT_RETRIES 2
 #endif
 
+#ifndef TEL_MQTT_HOST_SIZE
 #define TEL_MQTT_HOST_SIZE 64
-#define TEL_MQTT_CLIENT_ID_SIZE 64
-#define TEL_MQTT_USER_SIZE 32
-#define TEL_MQTT_PASS_SIZE 64
+#endif
 
+#ifndef TEL_MQTT_CLIENT_ID_SIZE
+#define TEL_MQTT_CLIENT_ID_SIZE 64
+#endif
+
+#ifndef TEL_MQTT_USER_SIZE
+#define TEL_MQTT_USER_SIZE 32
+#endif
+
+#ifndef TEL_MQTT_PASS_SIZE
+#define TEL_MQTT_PASS_SIZE 64
+#endif
+
+#ifndef TEL_IP_SIZE
 #define TEL_IP_SIZE 32
+#endif
+
+#ifndef TEL_APN_SIZE
 #define TEL_APN_SIZE 64
+#endif
+
+#ifndef TEL_PDP_TYPE_SIZE
 #define TEL_PDP_TYPE_SIZE 12
+#endif
 
 #endif // TEL0177_CONFIG_H
