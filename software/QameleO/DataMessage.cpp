@@ -6,6 +6,9 @@
 #include "QameleO_conf.h"
 #include "QameleO_SD.h"
 
+/**
+ * @brief Constructs a new DataMessage object
+ */
 DataMessage::DataMessage() {
   this->_message[0] = '\0';
   this->_messageID = 0;
@@ -22,15 +25,24 @@ DataMessage::DataMessage() {
   #endif
 }
 
-unsigned long DataMessage::unixTime = 0;
-uint32_t DataMessage::lastUpdateTimeClock = 0;
+unsigned long DataMessage::unixTime       = 0;            // Initialize Unix time to 0
+uint32_t DataMessage::lastUpdateTimeClock = 0;            // Initialize last update time of the clock to 0
 
-
+/**
+ * @brief Builds the sensor message
+ * @param data The data to include in the message
+ * @param nbReboot The number of reboots
+ */
 void DataMessage::buildCapteurMessage(const char *data, int nbReboot) {
   this->_messageID = this->_messageID + 1;
 }
 
-
+/**
+ * @brief Builds the sensor message
+ * @param data The data to include in the message
+ * @param nbReboot The number of reboots
+ * @return The constructed message as a C-string
+ */
 const char * DataMessage::_buildCapteurMessage(const char * data, int nbReboot) {
   this->_message[0] = '\0';
   this->_messageID = this->_messageID + 1;
@@ -166,7 +178,12 @@ const char * DataMessage::createMessage(QameleO_measure data, int nbReboot) {
   return this->_message;
 }
 
-
+/**
+ * @brief Checks if the clock is negative and updates the message accordingly
+ * @param msg The message to update
+ * @param nbRebootMax The maximum number of reboots
+ * @return The updated message as a C-string
+ */
 const char* DataMessage::haveNegativeClock(char* msg, int nbRebootMax) {
     if (msg == nullptr)
         return nullptr;
@@ -229,7 +246,12 @@ const char* DataMessage::haveNegativeClock(char* msg, int nbRebootMax) {
     return msg;
 }
 
-
+/**
+ * @brief Checks if the Unix time is set and updates the message accordingly
+ * @param msg The message to update
+ * @param capacity The capacity of the message buffer
+ * @return The updated message as a C-string
+ */
 const char* DataMessage::haveUnixTime(char* msg, size_t capacity)
 {
   if (msg == nullptr)
@@ -274,6 +296,10 @@ const char* DataMessage::haveUnixTime(char* msg, size_t capacity)
   return msg;
 }
 
+/**
+ * @brief Sets the Unix time
+ * @param n The Unix time to set
+ */
 static void DataMessage::setUnixTime(unsigned long n)
 {
   unixTime = n;
@@ -281,7 +307,10 @@ static void DataMessage::setUnixTime(unsigned long n)
   Serial.println(unixTime);
 }
 
-
+/**
+ * @brief Checks if the Unix time is set
+ * @return True if the Unix time is set, false otherwise
+ */
 bool DataMessage::unixTimeIsSet()
 {
   if(unixTime > 0){
@@ -291,7 +320,10 @@ bool DataMessage::unixTimeIsSet()
   }
 }
 
-
+/**
+ * @brief Gets the current Unix time
+ * @return The current Unix time
+ */
 static unsigned long DataMessage::getUnixTime(){
   return unixTime + (millis() - lastUpdateTimeClock)/1000;
 }
