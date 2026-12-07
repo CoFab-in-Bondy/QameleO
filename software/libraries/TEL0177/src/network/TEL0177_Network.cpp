@@ -1,4 +1,5 @@
 #include "TEL0177_Network.h"
+#include "../TEL0177_Command_AT.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -31,7 +32,7 @@ TEL_Status TEL0177_Network::isSIMReady() {
   char buffer[TEL_RX_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CPIN?",
+    TEL_CMD_CPIN_QUERY,
     buffer,
     sizeof(buffer),
     TEL_TIMEOUT_DEFAULT_AT
@@ -42,20 +43,20 @@ TEL_Status TEL0177_Network::isSIMReady() {
     return s;
   }
 
-  if (strstr(buffer, "+CPIN: READY")) {
+  if (strstr(buffer, TEL_RESP_CPIN_READY)) {
     this->_simReady = true;
     return TEL_OK;
   }
 
   this->_simReady = false;
 
-  if (strstr(buffer, "SIM PIN")) {
+  if (strstr(buffer, TEL_RESP_SIM_PIN)) {
     return TEL_NOT_READY;
   }
 
-  if (strstr(buffer, "+CME ERROR") ||
-      strstr(buffer, "NOT READY") ||
-      strstr(buffer, "BUSY")) {
+  if (strstr(buffer, TEL_RESP_CME_ERROR) ||
+      strstr(buffer, TEL_RESP_NOT_READY) ||
+      strstr(buffer, TEL_RESP_BUSY)) {
     return TEL_NOT_READY;
   }
 
@@ -77,22 +78,22 @@ TEL_Status TEL0177_Network::unlockSIM(const char* pin) {
     char buffer[TEL_RX_BUFFER_SIZE] = {0};
 
     TEL_Status s = this->_at->sendAndReadRaw(
-      "AT+CPIN?",
+      TEL_CMD_CPIN_QUERY,
       buffer,
       sizeof(buffer),
       TEL_TIMEOUT_DEFAULT_AT
     );
 
     if (s == TEL_OK) {
-      if (strstr(buffer, "+CPIN: READY")) {
+      if (strstr(buffer, TEL_RESP_CPIN_READY)) {
         this->_simReady = true;
         return TEL_OK;
       }
 
-      if (strstr(buffer, "SIM PIN")) {
+      if (strstr(buffer, TEL_RESP_SIM_PIN)) {
         if (!pinSent) {
           char command[TEL_CMD_BUFFER_SIZE] = {0};
-          int n = snprintf(command, sizeof(command), "AT+CPIN=\"%s\"", pin);
+          int n = snprintf(command, sizeof(command), TEL_CMD_CPIN_UNLOCK_FMT, pin);
 
           if (n < 0 || n >= (int)sizeof(command)) {
             return TEL_BUFFER_OVERFLOW;
@@ -113,9 +114,9 @@ TEL_Status TEL0177_Network::unlockSIM(const char* pin) {
         continue;
       }
 
-      if (strstr(buffer, "+CME ERROR") ||
-          strstr(buffer, "NOT READY") ||
-          strstr(buffer, "BUSY")) {
+      if (strstr(buffer, TEL_RESP_CME_ERROR) ||
+          strstr(buffer, TEL_RESP_NOT_READY) ||
+          strstr(buffer, TEL_RESP_BUSY)) {
         this->_simReady = false;
         delay(TEL_RETRY_DELAY_MS);
         continue;
@@ -138,7 +139,7 @@ TEL_Status TEL0177_Network::isNetworkRegistered() {
   char buffer[TEL_RX_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CREG?",
+    TEL_CMD_CREG_QUERY,
     buffer,
     sizeof(buffer),
     TEL_TIMEOUT_DEFAULT_AT
@@ -149,7 +150,7 @@ TEL_Status TEL0177_Network::isNetworkRegistered() {
     return s;
   }
 
-  char* p = strstr(buffer, "+CREG:");
+  char* p = strstr(buffer, TEL_RESP_CREG_PREFIX);
   if (!p) {
     this->_networkReady = false;
     this->_state = NET_DETACHED;
@@ -159,7 +160,7 @@ TEL_Status TEL0177_Network::isNetworkRegistered() {
   int n = 0;
   int stat = 0;
 
-  if (sscanf(p, "+CREG: %d,%d", &n, &stat) != 2) {
+  if (sscanf(p, TEL_RESP_CREG_PREFIX " %d,%d", &n, &stat) != 2) {
     this->_networkReady = false;
     this->_state = NET_DETACHED;
     return TEL_PARSE_ERROR;
@@ -185,7 +186,7 @@ TEL_Status TEL0177_Network::isDataNetworkRegistered(){
   char buffer[TEL_RX_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CGREG?",
+    TEL_CMD_CGREG_QUERY,
     buffer,
     sizeof(buffer),
     TEL_TIMEOUT_DEFAULT_AT
@@ -194,13 +195,13 @@ TEL_Status TEL0177_Network::isDataNetworkRegistered(){
     return s;
   }
 
-  char* p = strstr(buffer, "+CGREG:");
+  char* p = strstr(buffer, TEL_RESP_CGREG_PREFIX);
   if (!p) return TEL_PARSE_ERROR;
 
   int n = 0;
   int stat = 0;
 
-  if (sscanf(p, "+CGREG: %d,%d", &n, &stat) != 2) {
+  if (sscanf(p, TEL_RESP_CGREG_PREFIX " %d,%d", &n, &stat) != 2) {
     return TEL_PARSE_ERROR;
   }
 
@@ -224,7 +225,7 @@ TEL_Status TEL0177_Network::isLTERegistered(){
   char buffer[TEL_RX_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CEREG?",
+    TEL_CMD_CEREG_QUERY,
     buffer,
     sizeof(buffer),
     TEL_TIMEOUT_DEFAULT_AT
@@ -233,13 +234,13 @@ TEL_Status TEL0177_Network::isLTERegistered(){
     return s;
   }
 
-  char* p = strstr(buffer, "+CEREG:");
+  char* p = strstr(buffer, TEL_RESP_CEREG_PREFIX);
   if (!p) return TEL_PARSE_ERROR;
 
   int n = 0;
   int stat = 0;
 
-  if (sscanf(p, "+CEREG: %d,%d", &n, &stat) != 2) {
+  if (sscanf(p, TEL_RESP_CEREG_PREFIX " %d,%d", &n, &stat) != 2) {
     return TEL_PARSE_ERROR;
   }
 
@@ -296,17 +297,17 @@ TEL_Status TEL0177_Network::getSignalQuality(int& rssi, int& ber) {
   char buffer[TEL_RX_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CSQ",
+    TEL_CMD_CSQ,
     buffer,
     sizeof(buffer),
     TEL_TIMEOUT_DEFAULT_AT
   );
   if (s != TEL_OK) return s;
 
-  char* p = strstr(buffer, "+CSQ:");
+  char* p = strstr(buffer, TEL_RESP_CSQ_PREFIX);
   if (!p) return TEL_PARSE_ERROR;
 
-  p += strlen("+CSQ:");
+  p += strlen(TEL_RESP_CSQ_PREFIX);
 
   if (sscanf(p, "%d,%d", &rssi, &ber) != 2) {
     return TEL_PARSE_ERROR;
@@ -328,7 +329,7 @@ TEL_Status TEL0177_Network::isDataAttached() {
   char buffer[TEL_RX_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CGATT?",
+    TEL_CMD_CGATT_QUERY,
     buffer,
     sizeof(buffer),
     TEL_TIMEOUT_DEFAULT_AT
@@ -338,12 +339,12 @@ TEL_Status TEL0177_Network::isDataAttached() {
     return s;
   }
 
-  if (strstr(buffer, "+CGATT: 1") || strstr(buffer, "+CGATT:1")) {
+  if (strstr(buffer, TEL_RESP_CGATT_ATTACHED_SP) || strstr(buffer, TEL_RESP_CGATT_ATTACHED_NOSP)) {
     this->_state = NET_DATA_ATTACHED;
     return TEL_OK;
   }
 
-  if (strstr(buffer, "+CGATT: 0") || strstr(buffer, "+CGATT:0")) {
+  if (strstr(buffer, TEL_RESP_CGATT_DETACHED_SP) || strstr(buffer, TEL_RESP_CGATT_DETACHED_NOSP)) {
     this->_dataReady = false;
 
     if (this->_networkReady) {
@@ -370,7 +371,7 @@ TEL_Status TEL0177_Network::attachData() {
     return TEL_OK;
   }
 
-  s = this->_at->send("AT+CGATT=1", TEL_TIMEOUT_NETWORK);
+  s = this->_at->send(TEL_CMD_CGATT_ON, TEL_TIMEOUT_NETWORK);
   if (s != TEL_OK) {
     this->_dataReady = false;
     if (this->_networkReady) this->_state = NET_REGISTERED;
@@ -391,7 +392,7 @@ TEL_Status TEL0177_Network::attachData() {
 TEL_Status TEL0177_Network::detachData() {
   if (!this->_at) return TEL_INVALID_PARAM;
 
-  TEL_Status s = this->_at->send("AT+CGATT=0", TEL_TIMEOUT_NETWORK);
+  TEL_Status s = this->_at->send(TEL_CMD_CGATT_OFF, TEL_TIMEOUT_NETWORK);
   if (s != TEL_OK) return s;
 
   this->_dataReady = false;
@@ -428,7 +429,7 @@ TEL_Status TEL0177_Network::_configureAPN(const char* apn, const char* pdpType) 
   int n = snprintf(
     command,
     sizeof(command),
-    "AT+CGDCONT=%d,\"%s\",\"%s\"",
+    TEL_CMD_CGDCONT_FMT,
     TEL_PDP_CONTEXT_ID,
     this->_pdpType,
     this->_apn
@@ -454,7 +455,7 @@ TEL_Status TEL0177_Network::_configureAuth(const char* user, const char* pass) {
     n = snprintf(
       command,
       sizeof(command),
-      "AT+CGAUTH=%d,1,\"%s\",\"%s\"",
+      TEL_CMD_CGAUTH_ON_FMT,
       TEL_PDP_CONTEXT_ID,
       user,
       pass ? pass : ""
@@ -463,7 +464,7 @@ TEL_Status TEL0177_Network::_configureAuth(const char* user, const char* pass) {
     n = snprintf(
       command,
       sizeof(command),
-      "AT+CGAUTH=%d,0,\"\",\"\"",
+      TEL_CMD_CGAUTH_OFF_FMT,
       TEL_PDP_CONTEXT_ID
     );
   }
@@ -493,7 +494,7 @@ TEL_Status TEL0177_Network::activateDataContext() {
   int n = snprintf(
     command,
     sizeof(command),
-    "AT+CGACT=1,%d",
+    TEL_CMD_CGACT_ON_FMT,
     TEL_PDP_CONTEXT_ID
   );
 
@@ -516,7 +517,7 @@ TEL_Status TEL0177_Network::isDataConnected() {
   char buffer[TEL_RX_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CGACT?",
+    TEL_CMD_CGACT_QUERY,
     buffer,
     sizeof(buffer),
     TEL_TIMEOUT_DEFAULT_AT
@@ -533,14 +534,14 @@ TEL_Status TEL0177_Network::isDataConnected() {
   snprintf(
     expectedWithSpace,
     sizeof(expectedWithSpace),
-    "+CGACT: %d,1",
+    TEL_RESP_CGACT_ACTIVE_SP_FMT,
     TEL_PDP_CONTEXT_ID
   );
 
   snprintf(
     expectedNoSpace,
     sizeof(expectedNoSpace),
-    "+CGACT:%d,1",
+    TEL_RESP_CGACT_ACTIVE_NOSP_FMT,
     TEL_PDP_CONTEXT_ID
   );
 
@@ -572,7 +573,7 @@ TEL_Status TEL0177_Network::getIPAddress(char* buffer, uint16_t size) {
   int n = snprintf(
     command,
     sizeof(command),
-    "AT+CGPADDR=%d",
+    TEL_CMD_CGPADDR_FMT,
     TEL_PDP_CONTEXT_ID
   );
 
@@ -595,7 +596,7 @@ TEL_Status TEL0177_Network::getIPAddress(char* buffer, uint16_t size) {
       continue;
     }
 
-    const char* p = strstr(response, "+CGPADDR:");
+    const char* p = strstr(response, TEL_RESP_CGPADDR_PREFIX);
     if (!p) {
       delay(TEL_RETRY_DELAY_MS);
       continue;
@@ -755,7 +756,7 @@ TEL_Status TEL0177_Network::deactivateDataContext() {
   int n = snprintf(
     command,
     sizeof(command),
-    "AT+CGACT=0,%d",
+    TEL_CMD_CGACT_OFF_FMT,
     TEL_PDP_CONTEXT_ID
   );
 
@@ -891,11 +892,11 @@ static void _trim(char* s) {
 static bool _isIgnoredLine(const char* line) {
   if (!line || line[0] == '\0') return true;
 
-  if (strcmp(line, "OK") == 0) return true;
-  if (strcmp(line, "ERROR") == 0) return true;
+  if (strcmp(line, TEL_RESP_OK) == 0) return true;
+  if (strcmp(line, TEL_RESP_ERROR) == 0) return true;
 
   // Ignore l'écho de commande : AT+CGSN, AT+CCID, etc.
-  if (strncmp(line, "AT", 2) == 0) return true;
+  if (strncmp(line, TEL_CMD_AT, 2) == 0) return true;
 
   return false;
 }
@@ -942,7 +943,7 @@ TEL_Status TEL0177_Network::getOperator(char* buffer, uint16_t size) {
   char response[TEL_LINE_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+COPS?",
+    TEL_CMD_COPS_QUERY,
     response,
     sizeof(response),
     TEL_TIMEOUT_DEFAULT_AT
@@ -950,7 +951,7 @@ TEL_Status TEL0177_Network::getOperator(char* buffer, uint16_t size) {
 
   if (s != TEL_OK) return s;
 
-  const char* p = strstr(response, "+COPS:");
+  const char* p = strstr(response, TEL_RESP_COPS_PREFIX);
   if (!p) return TEL_PARSE_ERROR;
 
   // Format courant :
@@ -994,7 +995,7 @@ TEL_Status TEL0177_Network::getIMEI(char* buffer, uint16_t size) {
   char response[TEL_LINE_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CGSN",
+    TEL_CMD_CGSN,
     response,
     sizeof(response),
     TEL_TIMEOUT_DEFAULT_AT
@@ -1025,7 +1026,7 @@ TEL_Status TEL0177_Network::getICCID(char* buffer, uint16_t size) {
   char response[TEL_LINE_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CCID",
+    TEL_CMD_CCID,
     response,
     sizeof(response),
     TEL_TIMEOUT_DEFAULT_AT
@@ -1065,7 +1066,7 @@ TEL_Status TEL0177_Network::getIMSI(char* buffer, uint16_t size) {
   char response[TEL_LINE_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CIMI",
+    TEL_CMD_CIMI,
     response,
     sizeof(response),
     TEL_TIMEOUT_DEFAULT_AT
@@ -1096,7 +1097,7 @@ TEL_Status TEL0177_Network::getManufacturer(char* buffer, uint16_t size) {
   char response[TEL_LINE_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CGMI",
+    TEL_CMD_CGMI,
     response,
     sizeof(response),
     TEL_TIMEOUT_DEFAULT_AT
@@ -1127,7 +1128,7 @@ TEL_Status TEL0177_Network::getModel(char* buffer, uint16_t size) {
   char response[TEL_LINE_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CGMM",
+    TEL_CMD_CGMM,
     response,
     sizeof(response),
     TEL_TIMEOUT_DEFAULT_AT
@@ -1158,7 +1159,7 @@ TEL_Status TEL0177_Network::getFirmware(char* buffer, uint16_t size) {
   char response[TEL_LINE_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+CGMR",
+    TEL_CMD_CGMR,
     response,
     sizeof(response),
     TEL_TIMEOUT_DEFAULT_AT

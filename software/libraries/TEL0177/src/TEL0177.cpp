@@ -110,7 +110,7 @@ void TEL0177::loopFor(uint32_t durationMs) {
  * 
  */
 bool TEL0177::reset() {
-    TEL_Status s = this->_at.send(TEL_RESET_COMMAND, TEL_TIMEOUT_NETWORK);
+    TEL_Status s = this->_at.send(TEL_CMD_RESET, TEL_TIMEOUT_NETWORK);
 
     if (s != TEL_OK) {
         this->_display("reset", s);
@@ -171,10 +171,9 @@ const char* TEL0177::lastResponse() const {
 bool TEL0177::isSIMReady() {
     TEL_Status s = this->_network.isSIMReady();
 
-    if (s != TEL_OK) {
-        this->_display("isSIMReady", s);
-    }
-
+    // Sonde de statut : "pas encore prêt" est une réponse normale, pas une
+    // erreur à logger (cf. mqttisConnected()). lastError() reste disponible
+    // pour qui veut le détail.
     return this->_setLastError(s);
 }
 
@@ -201,10 +200,7 @@ bool TEL0177::simUnlock(const char* pin) {
 bool TEL0177::isNetworkRegistered() {
     TEL_Status s = this->_network.isNetworkRegistered();
 
-    if (s != TEL_OK) {
-        this->_display("isNetworkRegistered", s);
-    }
-
+    // Sonde de statut, voir isSIMReady().
     return this->_setLastError(s);
 }
 
@@ -214,10 +210,7 @@ bool TEL0177::isNetworkRegistered() {
 bool TEL0177::isDataNetworkRegistered() {
     TEL_Status s = this->_network.isDataNetworkRegistered();
 
-    if (s != TEL_OK) {
-        this->_display("isDataNetworkRegistered", s);
-    }
-
+    // Sonde de statut, voir isSIMReady().
     return this->_setLastError(s);
 }
 
@@ -227,10 +220,7 @@ bool TEL0177::isDataNetworkRegistered() {
 bool TEL0177::isLTERegistered() {
     TEL_Status s = this->_network.isLTERegistered();
 
-    if (s != TEL_OK) {
-        this->_display("isLTERegistered", s);
-    }
-
+    // Sonde de statut, voir isSIMReady().
     return this->_setLastError(s);
 }
 
@@ -266,10 +256,7 @@ bool TEL0177::getSignalQuality(int& rssi, int& ber) {
 bool TEL0177::isDataAttached() {
     TEL_Status s = this->_network.isDataAttached();
 
-    if (s != TEL_OK) {
-        this->_display("isDataAttached", s);
-    }
-
+    // Sonde de statut, voir isSIMReady().
     return this->_setLastError(s);
 }
 
@@ -305,10 +292,7 @@ bool TEL0177::detachData() {
 bool TEL0177::isDataConnected() {
     TEL_Status s = this->_network.isDataConnected();
 
-    if (s != TEL_OK) {
-        this->_display("isDataConnected", s);
-    }
-
+    // Sonde de statut, voir isSIMReady().
     return this->_setLastError(s);
 }
 
@@ -550,10 +534,7 @@ bool TEL0177::mqttisConnected() {
     bool ok = this->_mqtt.isConnected();
     this->_lastError = ok ? TEL_OK : TEL_NOT_CONNECTED;
 
-    if (!ok) {
-        //this->_display("mqttisConnected", this->_lastError);
-    }
-
+    // Sonde de statut, voir isSIMReady().
     return ok;
 }
 

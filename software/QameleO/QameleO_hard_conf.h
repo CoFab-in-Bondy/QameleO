@@ -28,7 +28,7 @@
 #endif
 
 #ifndef PMS_CONTROL_PIN
-  #define PMS_CONTROL_PIN 6
+  #define PMS_CONTROL_PIN 8
 #endif
 
 #ifndef PMS_ACQUIRE_DELAY

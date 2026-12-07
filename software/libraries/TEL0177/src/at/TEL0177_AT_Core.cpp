@@ -1,4 +1,5 @@
 #include "TEL0177_AT_Core.h"
+#include "../TEL0177_Command_AT.h"
 
 
 // ================================================================================================
@@ -47,6 +48,10 @@ TEL_Status TEL0177_AT_Core::sendAndWait(const char* command, const char* expecte
     uint32_t start = millis();
     this->_rxBuffer[0] = '\0';
 
+    // Délai absolu : ne jamais prolonger l'attente même si des octets
+    // continuent d'arriver, pour éviter un blocage infini si le flux série
+    // ne contient jamais le motif attendu (cf. QameleO.ino figé sur
+    // "Envoie MQTT : ").
     while(millis() - start < timeout){
         if(this->_serial->available()){
             char c = static_cast<char>(this->_serial->read());
@@ -281,7 +286,7 @@ bool TEL0177_AT_Core::isAvailable() {
  * 
  */
 bool TEL0177_AT_Core::isAlive() {
-    return (this->send("AT", TEL_TIMEOUT_DEFAULT_AT) == TEL_OK);
+    return (this->send(TEL_CMD_AT, TEL_TIMEOUT_DEFAULT_AT) == TEL_OK);
 }
 
 /**
@@ -364,7 +369,7 @@ bool TEL0177_AT_Core::_contains(const char* haystack, const char* needle) {
 bool TEL0177_AT_Core::_hasError(const char* response) {
     if (!response) return false;
 
-    return _contains(response, "ERROR") ||
-           _contains(response, "+CME ERROR") ||
-           _contains(response, "+CMS ERROR");
+    return _contains(response, TEL_RESP_ERROR) ||
+           _contains(response, TEL_RESP_CME_ERROR) ||
+           _contains(response, TEL_RESP_CMS_ERROR);
 }

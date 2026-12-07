@@ -1,4 +1,5 @@
 #include "TEL0177_MQTT.h"
+#include "../TEL0177_Command_AT.h"
 
 
 #include <string.h>
@@ -53,7 +54,7 @@ TEL_Status TEL0177_MQTT::_configCredentials(const char* clientId, const char* us
   int n = snprintf(
     command,
     sizeof(command),
-    "AT+MCONFIG=\"%s\",\"%s\",\"%s\"",
+    TEL_CMD_MCONFIG_FMT,
     clientId,
     user ? user : "",
     pass ? pass : ""
@@ -63,7 +64,7 @@ TEL_Status TEL0177_MQTT::_configCredentials(const char* clientId, const char* us
     return TEL_BUFFER_OVERFLOW;
   }
 
-  return this->_at->sendAndWait(command, "OK", TEL_TIMEOUT_MQTT);
+  return this->_at->sendAndWait(command, TEL_RESP_OK, TEL_TIMEOUT_MQTT);
 }
 
 /**
@@ -78,7 +79,7 @@ TEL_Status TEL0177_MQTT::_configBroker(const char* host, uint16_t port){
   int n = snprintf(
     command,
     sizeof(command),
-    "AT+MIPSTART=\"%s\",\"%u\"",
+    TEL_CMD_MIPSTART_FMT,
     host,
     (unsigned int)port
   );
@@ -90,7 +91,7 @@ TEL_Status TEL0177_MQTT::_configBroker(const char* host, uint16_t port){
   TEL_Status s = this->_at->send(command, TEL_TIMEOUT_MQTT);
   if (s != TEL_OK) return s;
 
-  if (!this->_at->waitFor("CONNECT OK", TEL_TIMEOUT_MQTT)) {
+  if (!this->_at->waitFor(TEL_URC_MQTT_CONNECT_OK, TEL_TIMEOUT_MQTT)) {
     return TEL_TIMEOUT;
   }
 
@@ -123,7 +124,7 @@ TEL_Status TEL0177_MQTT::connect(const char* host, uint16_t port, uint32_t timeo
   TEL_Status res = TEL_ERROR;
 
   for (uint8_t attempt = 0; attempt < TEL_MQTT_CONNECT_RETRIES; attempt++) {
-    this->_at->send("AT+MIPCLOSE", TEL_TIMEOUT_MQTT_CLOSE);
+    this->_at->send(TEL_CMD_MIPCLOSE, TEL_TIMEOUT_MQTT_CLOSE);
     delay(TEL_MQTT_CLOSE_WAIT_MS);
 
     res = this->_configCredentials(this->_clientId, this->_user, this->_pass);
@@ -133,7 +134,7 @@ TEL_Status TEL0177_MQTT::connect(const char* host, uint16_t port, uint32_t timeo
 
     res = this->_configBroker(this->_host, this->_port);
     if (res != TEL_OK) {
-      this->_at->send("AT+MIPCLOSE", TEL_TIMEOUT_MQTT_CLOSE);
+      this->_at->send(TEL_CMD_MIPCLOSE, TEL_TIMEOUT_MQTT_CLOSE);
       delay(TEL_MQTT_RETRY_DELAY_MS);
       continue;
     }
@@ -142,7 +143,7 @@ TEL_Status TEL0177_MQTT::connect(const char* host, uint16_t port, uint32_t timeo
     int n = snprintf(
       command,
       sizeof(command),
-      "AT+MCONNECT=%d,%d",
+      TEL_CMD_MCONNECT_FMT,
       TEL_MQTT_CLEAN_SESSION,
       this->_keepAlive
     );
@@ -153,13 +154,13 @@ TEL_Status TEL0177_MQTT::connect(const char* host, uint16_t port, uint32_t timeo
 
     res = this->_at->send(command, timeout);
     if (res != TEL_OK) {
-      this->_at->send("AT+MIPCLOSE", TEL_TIMEOUT_MQTT_CLOSE);
+      this->_at->send(TEL_CMD_MIPCLOSE, TEL_TIMEOUT_MQTT_CLOSE);
       delay(TEL_MQTT_RETRY_DELAY_MS);
       continue;
     }
 
-    if (!this->_at->waitFor("CONNACK OK", timeout)) {
-      this->_at->send("AT+MIPCLOSE", TEL_TIMEOUT_MQTT_CLOSE);
+    if (!this->_at->waitFor(TEL_URC_MQTT_CONNACK_OK, timeout)) {
+      this->_at->send(TEL_CMD_MIPCLOSE, TEL_TIMEOUT_MQTT_CLOSE);
       delay(TEL_MQTT_RETRY_DELAY_MS);
       res = TEL_TIMEOUT;
       continue;
@@ -182,16 +183,16 @@ TEL_Status TEL0177_MQTT::disconnect(){
   TEL_Status s = TEL_OK;
 
   if (this->_connected) {
-    s = this->_at->send("AT+MDISCONNECT", TEL_TIMEOUT_MQTT);
+    s = this->_at->send(TEL_CMD_MDISCONNECT, TEL_TIMEOUT_MQTT);
 
     if (s != TEL_OK) {
       this->_connected = false;
-      this->_at->send("AT+MIPCLOSE", TEL_TIMEOUT_MQTT_CLOSE);
+      this->_at->send(TEL_CMD_MIPCLOSE, TEL_TIMEOUT_MQTT_CLOSE);
       return s;
     }
   }
 
-  this->_at->send("AT+MIPCLOSE", TEL_TIMEOUT_MQTT);
+  this->_at->send(TEL_CMD_MIPCLOSE, TEL_TIMEOUT_MQTT);
 
   this->_connected = false;
   return TEL_OK;
@@ -209,7 +210,7 @@ bool TEL0177_MQTT::isConnected() {
   char res[TEL_LINE_BUFFER_SIZE] = {0};
 
   TEL_Status s = this->_at->sendAndReadRaw(
-    "AT+MQTTSTATU",
+    TEL_CMD_MQTTSTATU,
     res,
     sizeof(res),
     TEL_TIMEOUT_MQTT
@@ -220,7 +221,7 @@ bool TEL0177_MQTT::isConnected() {
     return false;
   }
 
-  char* p = strstr(res, "MQTTSTATU");
+  char* p = strstr(res, TEL_RESP_MQTTSTATU_TOKEN);
 
   if (!p) {
     this->_connected = false;
@@ -283,7 +284,7 @@ TEL_Status TEL0177_MQTT::publish(const char* topic, const char* payload, uint8_t
   if(qos > 1) return TEL_INVALID_PARAM;
   char command[TEL_CMD_BUFFER_SIZE] = {0};
 
-  int n = snprintf(command, sizeof(command), "AT+MPUB=\"%s\",%d,%d,\"%s\"", topic, qos, retain ? 1 : 0, payload);
+  int n = snprintf(command, sizeof(command), TEL_CMD_MPUB_FMT, topic, qos, retain ? 1 : 0, payload);
 
   if (n < 0 || n >= (int)sizeof(command)) return TEL_BUFFER_OVERFLOW;
 
@@ -300,10 +301,10 @@ TEL_Status TEL0177_MQTT::subscribe(const char* topic, uint8_t qos){
 
   char command[TEL_CMD_BUFFER_SIZE] = {0};
 
-  int n = snprintf(command, sizeof(command), "AT+MSUB=\"%s\",%d", topic, qos);
+  int n = snprintf(command, sizeof(command), TEL_CMD_MSUB_FMT, topic, qos);
   if (n < 0 || n >= (int)sizeof(command)) return TEL_BUFFER_OVERFLOW;
 
-  return this->_at->sendAndWait(command, "SUBACK", TEL_TIMEOUT_MQTT);
+  return this->_at->sendAndWait(command, TEL_URC_MQTT_SUBACK, TEL_TIMEOUT_MQTT);
 }
 
 /**
@@ -315,10 +316,10 @@ TEL_Status TEL0177_MQTT::unsubscribe(const char* topic){
 
   char command[TEL_CMD_BUFFER_SIZE] = {0};
 
-  int n = snprintf(command, sizeof(command), "AT+MUNSUB=\"%s\"", topic);
+  int n = snprintf(command, sizeof(command), TEL_CMD_MUNSUB_FMT, topic);
   if (n < 0 || n >= (int)sizeof(command)) return TEL_BUFFER_OVERFLOW;
 
-  return this->_at->sendAndWait(command, "UNSUBACK", TEL_TIMEOUT_MQTT);
+  return this->_at->sendAndWait(command, TEL_URC_MQTT_UNSUBACK, TEL_TIMEOUT_MQTT);
 }
 
 /**
@@ -356,10 +357,10 @@ void TEL0177_MQTT::loop(){
       this->_rawCallback(line);
     }
 
-    if (strstr(line, "+MSUB:")) {
+    if (strstr(line, TEL_URC_MQTT_MSUB_PREFIX)) {
       _handleRecv(line);
     }
-    else if (strstr(line, "+MQTTDISCONN:") || strstr(line, "CLOSED")) {
+    else if (strstr(line, TEL_URC_MQTT_DISCONN) || strstr(line, TEL_URC_MQTT_CLOSED)) {
       this->_connected = false;
     }
   }
@@ -383,7 +384,7 @@ bool TEL0177_MQTT::_parseIncomingMessage(const char* urc, TEL_MQTT_Message& msg)
 
   memset(&msg, 0, sizeof(msg));
 
-  const char* p = strstr(urc, "+MSUB:");
+  const char* p = strstr(urc, TEL_URC_MQTT_MSUB_PREFIX);
   if (!p) return false;
 
   p = strchr(p, ':');

@@ -88,7 +88,7 @@ void QameleO_Boot_System::reboot_now()
 {
   MsTimer2::stop();
   watchdog_courant = watchdog_max;
-  Serial.println("rebooting via reboot_now\n");
+  Serial.println(F("rebooting via reboot_now\n"));
   MsTimer2::set(10, processRebootWatchdog);
   MsTimer2::start();
 }
@@ -109,7 +109,7 @@ void QameleO_Boot_System::startMyWatchdog()
   this->razWatchdog();
   MsTimer2::set(watchdog_delay, processRebootWatchdog);
   MsTimer2::start();
-  Serial.println("start watchdog");
+  Serial.println(F("start watchdog"));
 }
 
 /**
