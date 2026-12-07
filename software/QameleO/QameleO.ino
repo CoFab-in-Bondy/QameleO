@@ -64,7 +64,7 @@ void setup() {
 
   myFan.setupFan();
 
-  myGSM.begin();
+  Serial.println(myGSM.begin() ? F("Modem GSM... -- OK ") : F("Modem GSM... -- OK "));
   myGSM.requestUnixTime();
 
   mySD.begin();
@@ -153,7 +153,7 @@ void loop() {
         myDataMsg.setUnixTime(strtoul(myGSM.getUnixTime(), nullptr, 10));
       }
     } else {
-      Serial.println("error : myGSM.requestUnixTime(), not any unix time receive");
+      Serial.println(F("error : myGSM.requestUnixTime(), not any unix time receive"));
       if (!myDataMsg.unixTimeIsSet())
         timerSystem.reboot_now();
       delay(6000);
