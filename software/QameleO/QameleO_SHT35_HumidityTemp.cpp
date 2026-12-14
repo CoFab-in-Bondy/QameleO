@@ -4,10 +4,16 @@
 
 #include "QameleO_hard_conf.h"
 
+/**
+ * Creates the driver instance used to communicate with the SHT sensor.
+ */
 QameleO_SHT35_HumidityTemp::QameleO_SHT35_HumidityTemp() {
   this->_sensor = new Adafruit_SHT31(Adafruit_SHT31());
 }
 
+/**
+ * Reads temperature and humidity, updating stored values if both are valid.
+ */
 void QameleO_SHT35_HumidityTemp::runProcess() {
   //Serial.println(F("SHT35 is mesuring --->  "));
 
@@ -32,6 +38,9 @@ void QameleO_SHT35_HumidityTemp::runProcess() {
   }
 }
 
+/**
+ * Starts communication with the sensor at the configured I2C address.
+ */
 void QameleO_SHT35_HumidityTemp::setupSensor() {
   Serial.print(F("Setup SHT 35 _sensor ---> "));
   if(!this->_sensor->begin(ADRESS_I2C_SHT35)){
