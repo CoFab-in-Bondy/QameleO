@@ -44,6 +44,10 @@ bool QameleO_SD::resetSD() {
 }
 
 
+/**
+ * @brief Removes the pending-data buffer file if it exists.
+ * @return true if the file was removed, false if it was absent or removal failed.
+ */
 bool QameleO_SD::resetFileDataToSend() {
   if(SD.exists(FILE_NAME_BUFFER)) {
     Serial.print(F("Suppression du fichier "));
@@ -233,16 +237,31 @@ bool QameleO_SD::confirmMessageSent() {
 }
 
 
+/**
+ * @brief Appends a message to the pending-data buffer.
+ * @param msg Message to append as a null-terminated string.
+ * @return true if the message was written, false otherwise.
+ */
 bool QameleO_SD::saveToSDBuffer(const char* msg) {
   return this->_saveDataInBufferFile(msg);
 }
 
 
+/**
+ * @brief Appends a message to the SD-card log file.
+ * @param msg Message to append as a null-terminated string.
+ * @return true if the message was written, false otherwise.
+ */
 bool QameleO_SD::saveToSDLog(const char* msg) {
   return this->_saveDataInLogFile(msg);
 }
 
 
+/**
+ * @brief Checks whether the buffer contains bytes beyond the confirmed position.
+ * @return true if data remains to be read, false if the buffer is absent, empty,
+ *         or its size is inconsistent with the saved position.
+ */
 bool QameleO_SD::hasPendingMessages() {
   if(!SD.exists(FILE_NAME_BUFFER)) {
     return false;
@@ -280,7 +299,13 @@ bool QameleO_SD::hasPendingMessages() {
   return false;
 }
 
-// Limite de cas à compléter
+/**
+ * @brief Removes the already-confirmed prefix from the pending-data buffer.
+ *
+ * Copies the remaining bytes through a temporary file, then resets the saved
+ * read positions to the start of the compacted buffer.
+ * @return true if compaction completed, false if a required file operation failed.
+ */
 bool QameleO_SD::compactBuffer() {
   if(!SD.exists(FILE_NAME_BUFFER)) {
     Serial.println(F("Erreur : le fichier du buffer inexistant !!! "));
@@ -346,6 +371,10 @@ bool QameleO_SD::compactBuffer() {
 }
 
 
+/**
+ * @brief Counts reboot records in the backup file.
+ * @return Number of recorded reboot entries, or zero if none can be read.
+ */
 int QameleO_SD::readNbReboot() {
   if (SD.exists(FILE_NAME_SAVE)) {
 
@@ -377,6 +406,12 @@ int QameleO_SD::readNbReboot() {
 }
 
 
+/**
+ * @brief Prepends the current millis value to the persistent reboot-time backup.
+ *
+ * A temporary file is used to rebuild the backup while preserving existing
+ * entries.
+ */
 void QameleO_SD::_saveMillisInFile() {
   unsigned long currentMillis = millis();
   const char * tempName = "MILLTMP.TXT";
@@ -478,6 +513,12 @@ void QameleO_SD::_saveMillisInFile() {
 
 
 
+/**
+ * @brief Adds the relevant saved reboot durations to the current millis value.
+ * @param idReboot Reboot identifier whose historical time should be restored.
+ * @param nbRebootMax Maximum reboot count used to select backup entries.
+ * @return Current millis adjusted by the selected backup values.
+ */
 long QameleO_SD::readBackup(int idReboot, int nbRebootMax) {
   int a = nbRebootMax - idReboot;
 
@@ -532,6 +573,10 @@ long QameleO_SD::readBackup(int idReboot, int nbRebootMax) {
 }
 
 
+/**
+ * @brief Saves the current millis value in the reboot-time backup.
+ * @param n Unused; retained for compatibility with the public interface.
+ */
 void QameleO_SD::saveOnBackup(int n)
 { 
   this->_saveMillisInFile();

@@ -63,6 +63,10 @@ void QameleO_PMS7003_Dust::runDustSensorData()
   //digitalWrite(PMS_CONTROL_PIN, LOW);
 }
 
+/**
+ * @brief Reads particle concentrations into the supplied measurement structure.
+ * @param measure Structure receiving PM1.0, PM2.5, and PM10 values.
+ */
 void QameleO_PMS7003_Dust::runDustSensorData(QameleO_measure &measure)
 {
   // setupDustSensor();

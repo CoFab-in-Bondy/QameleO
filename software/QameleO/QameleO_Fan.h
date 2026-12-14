@@ -1,21 +1,24 @@
 #ifndef QAMELEO_FAN_H
 #define QAMELEO_FAN_H
 
+/**
+ * Controls the station fan through its configured digital output.
+ */
 class QameleO_Fan
 {
   public :
     /**
-     * Maker of the class
+     * @brief Creates the fan controller.
      */
     QameleO_Fan();
 
     /**
-     * Start the fan
+     * @brief Runs the fan for the configured duration, then switches it off.
      */
     void runFanProcess();
 
     /**
-     * Setup the pin of the fan
+     * @brief Configures the fan control pin as an output and turns the fan off.
      */
     void setupFan();
 };

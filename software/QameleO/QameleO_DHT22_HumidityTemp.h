@@ -7,28 +7,31 @@
 #include <Arduino.h>
 #include <DHT.h>
 
+/**
+ * Humidity/temperature sensor implementation using the DHT library.
+ */
 class QameleO_DHT22_HumidityTemp : public HumidityTempSensor
 {
   private:
 
     /**
-     *
+     * DHT library instance connected to the configured sensor pin.
      */
     DHT * dht;
 
   public:
     /**
-     * Maker of class
+     * @brief Creates the DHT sensor instance using the hardware configuration.
      */
     QameleO_DHT22_HumidityTemp();
 
     /**
-     * Collect the sensor's data
+     * @brief Powers the sensor, reads humidity and temperature, then powers it down.
      */
     void runProcess();
 
     /**
-     * Setup the sensor
+     * @brief Initializes the DHT sensor and leaves its power control low.
      */
     void setupSensor();
 };

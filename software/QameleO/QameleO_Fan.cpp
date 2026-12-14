@@ -5,15 +5,14 @@
 
 
 /**
- * Maker of the class
+ * @brief Creates the fan controller.
  */
 QameleO_Fan::QameleO_Fan()
 {
-  //Do nothing
 }
 
 /**
- * Start the fan
+ * @brief Runs the fan for FAN_DELAY milliseconds and then switches it off.
  */
 void QameleO_Fan::runFanProcess()
 {
@@ -25,7 +24,7 @@ void QameleO_Fan::runFanProcess()
 }
 
 /**
- * Setup the pin of the fan
+ * @brief Configures the fan control pin as an output and turns the fan off.
  */
 void QameleO_Fan::setupFan()
 {

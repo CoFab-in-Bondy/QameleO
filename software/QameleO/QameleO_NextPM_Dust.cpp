@@ -2,52 +2,78 @@
 #include "QameleO_hard_conf.h"
 
 /**
- * 
+ * @brief Creates the base sensor and NextPM driver connected to SerialPMS.
  */
 QameleO_NextPM_Dust::QameleO_NextPM_Dust():DustSensor(), humidity(0.0f), temperature(0.0f) {
   this->pms = new NextPM(SerialPMS);
 }
 
+/**
+ * @brief Gets the last relative humidity returned by NextPM.
+ * @return Relative humidity in percent.
+ */
 float QameleO_NextPM_Dust::getHumidity(){
   return this->humidity;
 }
 
+/**
+ * @brief Gets the last temperature returned by NextPM.
+ * @return Temperature in degrees Celsius.
+ */
 float QameleO_NextPM_Dust::getTemperature(){
   return this->temperature;
 }
 
+/**
+ * @brief Gets the last PM1.0 concentration reported in ppm.
+ * @return PM1.0 concentration in ppm.
+ */
 float QameleO_NextPM_Dust::getP1_ppm(){
   return this->p1_ppm;
 }
     
+/**
+ * @brief Gets the last PM10 concentration reported in ppm.
+ * @return PM10 concentration in ppm.
+ */
 float QameleO_NextPM_Dust::getP10_ppm(){
   return this->p10_ppm;
 }
     
+/**
+ * @brief Gets the last PM2.5 concentration reported in ppm.
+ * @return PM2.5 concentration in ppm.
+ */
 float QameleO_NextPM_Dust::getP25_ppm(){
   return this->p25_ppm;
 }
 
 /**
- * 
+ * @brief Closes the serial connection used by the sensor.
  */
 void QameleO_NextPM_Dust::closeDustSensor(){
   SerialPMS.end();
 }
 
+/**
+ * @brief Requests that the sensor powers on.
+ */
 void QameleO_NextPM_Dust::wakeUp(){
   this->pms->powerOn();
 }
 
 /**
- * 
+ * @brief Requests that the sensor shuts down.
  */
 void QameleO_NextPM_Dust::sleep(){
   this->pms->shutdown();
 }
 
 /**
- * 
+ * @brief Reads particle, temperature, and humidity data into internal fields.
+ *
+ * A successful particle reading updates the inherited concentration fields;
+ * successful auxiliary readings update this class's temperature and humidity.
  */
 void QameleO_NextPM_Dust::runDustSensorData(){
   //Serial.println(F("Next PM is mesuring --->  "));
@@ -96,7 +122,8 @@ void QameleO_NextPM_Dust::runDustSensorData(){
 }
 
 /**
- * 
+ * @brief Reads sensor data and stores measurements in the supplied structure.
+ * @param measure Structure receiving particle, temperature, and humidity values.
  */
 void QameleO_NextPM_Dust::runDustSensorData(QameleO_measure & measure){
   Serial.println(F("Next PM is mesuring --->  "));
@@ -152,7 +179,7 @@ void QameleO_NextPM_Dust::runDustSensorData(QameleO_measure & measure){
 }
 
 /**
- * Setup the sensor
+ * @brief Configures the sensor power-control pin and initializes the driver.
  */
 void QameleO_NextPM_Dust::setupDustSensor(){
   Serial.println(F("setup dust sensor... "));

@@ -7,7 +7,7 @@
 #include <DHT.h>
 
 /**
- * Maker of the class
+ * @brief Creates the DHT driver using the configured data pin and sensor type.
  */
 QameleO_DHT22_HumidityTemp::QameleO_DHT22_HumidityTemp():HumidityTempSensor()
 {
@@ -15,7 +15,7 @@ QameleO_DHT22_HumidityTemp::QameleO_DHT22_HumidityTemp():HumidityTempSensor()
 }
 
 /**
- * Collect the sensor's data
+ * @brief Powers the sensor, reads humidity and temperature, then turns it off.
  */
 void QameleO_DHT22_HumidityTemp::runProcess()
 {
@@ -34,7 +34,7 @@ void QameleO_DHT22_HumidityTemp::runProcess()
 }
 
 /**
- * Setup the sensor
+ * @brief Initializes the DHT driver and sets the sensor power control low.
  */
 void QameleO_DHT22_HumidityTemp::setupSensor()
 {
