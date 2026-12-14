@@ -4,70 +4,76 @@
 #include "PM_Sensor.h"
 #include "QameleO_struct.h"
 
+/**
+ * Common measurement storage and interface for particulate-matter sensors.
+ */
 class DustSensor
 {
   protected :
 
     /**
-    * Ratio of particles p1
+    * PM1.0 concentration from the most recent successful reading, in µg/m³.
     */
     float p1;
 
     /**
-     * Ratio of particles p10
+     * PM10 concentration from the most recent successful reading, in µg/m³.
      */
     float p10;
 
     /**
-     * Ratio of particles p25
+     * PM2.5 concentration from the most recent successful reading, in µg/m³.
      */
     float p25;
     
     /**
-     * Use to get particles
+     * Raw particle data returned by the concrete sensor driver.
      */
     PM_DATA data; 
   
   public : 
     /**
-     * Maker of the class
+     * @brief Initializes the stored particle concentrations.
      */
     DustSensor();
 
     /**
-     * This method need to be write to close the sensor
+     * @brief Closes the sensor's serial or communication interface.
      */
     virtual void closeDustSensor() = 0;
 
     /**
-     * Return the ratio of particles p1
+     * @brief Gets the most recently measured PM1.0 concentration.
+     * @return PM1.0 concentration in µg/m³.
      */
     float getP1() const;
 
     /**
-     * Return the ratio of particles p10
+     * @brief Gets the most recently measured PM10 concentration.
+     * @return PM10 concentration in µg/m³.
      */
     float getP10() const;
 
     /**
-     * Return the ratio of particles p25
+     * @brief Gets the most recently measured PM2.5 concentration.
+     * @return PM2.5 concentration in µg/m³.
      */
     float getP25() const;
 
     /**
-     * This method need to be write to collect the sensor's data
+     * @brief Reads sensor data into the sensor's internal measurement fields.
      */
     virtual void runDustSensorData() = 0;
 
     /**
-     * This method need to be write to collect the sensor's data in the struct 
+     * @brief Reads sensor data and stores it in the supplied measurement structure.
      * 
-     * @param measure Struct use to stock the data
+     * @param measure Structure in which to store the measurement values.
      */
     virtual void runDustSensorData(QameleO_measure &measure) = 0;
 
     /**
-     * This method need to be write to setup the sensor
+     * @brief Configures and initializes the concrete particulate-matter sensor.
      */
     virtual void setupDustSensor() = 0;
   
