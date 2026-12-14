@@ -1,20 +1,22 @@
 #include "HumidityTempSensor.h"
 
 /**
- * Maker of the class
+ * @brief Initializes both stored measurements to zero.
  */
 HumidityTempSensor::HumidityTempSensor() : humidity(0.0f), temperature(0.0f) 
 {}
 
 /**
- * return the ratio of humidity
+ * @brief Gets the last stored relative humidity.
+ * @return Relative humidity in percent.
  */
 float HumidityTempSensor::getHumidity_() const
 {
   return this->humidity;
 }
 /**
- * return the temperature
+ * @brief Gets the last stored temperature.
+ * @return Temperature in degrees Celsius.
  */
 float HumidityTempSensor::getTemperature_() const
 {

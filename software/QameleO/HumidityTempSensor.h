@@ -1,42 +1,47 @@
 #ifndef HUMIDITYTEMPSENSOR_H
 #define HUMIDITYTEMPSENSOR_H
 
+/**
+ * Common interface and last-read values for humidity/temperature sensors.
+ */
 class HumidityTempSensor
 {
   protected:
     /** 
-     *  Ratio of humidty
+     *  Last measured relative humidity, in percent.
      */
     float humidity;
 
     /**
-     * Temperature 
+     * Last measured temperature, in degrees Celsius.
      */
     float temperature;
     
   public:
     /**
-     * Maker of the class
+     * @brief Initializes both measurements to zero.
      */
     HumidityTempSensor();
 
     /**
-     * Return the ratio of humidity
+     * @brief Gets the most recently measured relative humidity.
+     * @return Relative humidity in percent.
      */
     float getHumidity_() const;
 
     /**
-     * Return the temperature
+     * @brief Gets the most recently measured temperature.
+     * @return Temperature in degrees Celsius.
      */
     float getTemperature_() const;
 
     /**
-     * This method need to be write to collect the sensor's data
+     * @brief Reads the sensor and updates the stored measurements.
      */
     virtual void runProcess() = 0;
 
     /**
-     * This method need to be write to setup the sensor
+     * @brief Initializes the concrete humidity/temperature sensor.
      */
     virtual void setupSensor() = 0; 
   
