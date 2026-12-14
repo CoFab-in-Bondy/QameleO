@@ -29,9 +29,9 @@ unsigned long DataMessage::unixTime       = 0;            // Initialize Unix tim
 uint32_t DataMessage::lastUpdateTimeClock = 0;            // Initialize last update time of the clock to 0
 
 /**
- * @brief Builds the sensor message
- * @param data The data to include in the message
- * @param nbReboot The number of reboots
+ * @brief Advances the message identifier.
+ * @param data Reserved for sensor data; currently unused.
+ * @param nbReboot Reserved for the reboot count; currently unused.
  */
 void DataMessage::buildCapteurMessage(const char *data, int nbReboot) {
   this->_messageID = this->_messageID + 1;
@@ -179,10 +179,10 @@ const char * DataMessage::createMessage(QameleO_measure data, int nbReboot) {
 }
 
 /**
- * @brief Checks if the clock is negative and updates the message accordingly
- * @param msg The message to update
- * @param nbRebootMax The maximum number of reboots
- * @return The updated message as a C-string
+ * @brief Adjusts the message timestamp using the reboot-time backup.
+ * @param msg Mutable message whose first fields are timestamp and reboot count.
+ * @param nbRebootMax Maximum reboot count used when reading the stored backup.
+ * @return The updated message, or nullptr if its fields cannot be processed.
  */
 const char* DataMessage::haveNegativeClock(char* msg, int nbRebootMax) {
     if (msg == nullptr)
