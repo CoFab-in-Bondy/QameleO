@@ -8,6 +8,9 @@
 
 QameleO_Boot_System syst;
 
+/**
+ * Timer callback that advances the watchdog and forces a reboot at its limit.
+ */
 void processRebootWatchdog()
 {
     syst.addOne();
@@ -23,7 +26,7 @@ void processRebootWatchdog()
 }
 
 /**
- * Maker of the class
+ * Creates the SD-card interface used for reboot tracking.
  */
 QameleO_Boot_System::QameleO_Boot_System()
 {
@@ -34,7 +37,7 @@ long QameleO_Boot_System::watchdog_courant = 0;
 int QameleO_Boot_System::nbReboot = 0;
 
 /**
- * adds plus one to watchdog_courant
+ * Increments the elapsed watchdog tick count.
  */
 void QameleO_Boot_System::addOne()
 {
@@ -42,7 +45,7 @@ void QameleO_Boot_System::addOne()
 }
 
 /**
- * Return the number of reboot. By default it's 0
+ * Gets the number of reboots loaded from the SD-card backup.
  */
 int QameleO_Boot_System::getNbReboot()
 {
@@ -50,7 +53,7 @@ int QameleO_Boot_System::getNbReboot()
 }
 
 /**
- * Call readNbReboot() to set nbReboot
+ * Loads the reboot count from the SD-card backup.
  */
 void QameleO_Boot_System::setNbReboot()
 {
@@ -58,7 +61,7 @@ void QameleO_Boot_System::setNbReboot()
 }
 
 /**
- * Return the watchdog_courant
+ * Gets the current elapsed watchdog tick count.
  */
 long QameleO_Boot_System::getTheCurrentWatchdog()
 {
@@ -66,7 +69,8 @@ long QameleO_Boot_System::getTheCurrentWatchdog()
 }
 
 /**
- * Return watchdog_max
+ * Gets the number of ticks after which a reboot is triggered.
+ * @return Watchdog reboot threshold.
  */
 long QameleO_Boot_System::getWatchdogMax()
 {
@@ -74,7 +78,7 @@ long QameleO_Boot_System::getWatchdogMax()
 }
 
 /**
- * Reset watchdog courant
+ * Resets the elapsed watchdog tick count to zero.
  */
 void QameleO_Boot_System::razWatchdog()
 {
@@ -82,7 +86,7 @@ void QameleO_Boot_System::razWatchdog()
 }
 
 /**
- * Reboot the timer
+ * Schedules a watchdog reboot by setting the counter to its threshold.
  */
 void QameleO_Boot_System::reboot_now()
 {
@@ -94,7 +98,7 @@ void QameleO_Boot_System::reboot_now()
 }
 
 /**
- * Call saveOnBackup()
+ * Persists elapsed time for the next reboot in the SD-card backup.
  */
 void QameleO_Boot_System::saveTimeSpent()
 {
@@ -102,7 +106,7 @@ void QameleO_Boot_System::saveTimeSpent()
 }
 
 /**
- * Start the timer
+ * Resets and starts the periodic watchdog timer.
  */
 void QameleO_Boot_System::startMyWatchdog()
 {
@@ -113,7 +117,7 @@ void QameleO_Boot_System::startMyWatchdog()
 }
 
 /**
- * Stop the timer
+ * Stops the periodic watchdog timer.
  */
 void QameleO_Boot_System::stopMyWatchdog()
 {
