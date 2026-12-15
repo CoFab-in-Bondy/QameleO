@@ -59,7 +59,7 @@ void setup() {
   while (!Serial);
   delay(3000);
 
-  Serial.println(F("-----------------------------> QameleO - Setup <---------------------------------"));
+  Serial.println(F("------------------------------------> QameleO - Setup <----------------------------------------"));
   Serial.println(F("Initialisation des modules ... "));
 
   myFan.setupFan();
@@ -96,7 +96,7 @@ void setup() {
 void loop() {
   
   //myGSM.loop();
-  Serial.println(F("-----------------------------> QameleO - Loop <---------------------------------"));
+  Serial.println(F("------------------------------------> QameleO - Loop <----------------------------------------"));
 
   timerSystem.startMyWatchdog();
   Serial.println(F("Start sensor ..."));
