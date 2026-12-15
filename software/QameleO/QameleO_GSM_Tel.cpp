@@ -92,11 +92,11 @@ bool QameleO_GSM_Tel::_subscribeTimer() {
 
 
 void QameleO_GSM_Tel::_mqttCallbackRouter(const char* topic, const char* payload, uint16_t length) {
-  Serial.println("=============================================================");
-  Serial.print("Topic   = "); Serial.println(topic);
-  Serial.print("Contenu = "); Serial.println(payload);
-  Serial.print("Taille  = "); Serial.println(length);
-  Serial.println("=============================================================");
+  //Serial.println("=============================================================");
+  //Serial.print("Topic   = "); Serial.println(topic);
+  //Serial.print("Contenu = "); Serial.println(payload);
+  //Serial.print("Taille  = "); Serial.println(length);
+  //Serial.println("=============================================================");
 
   if(topic != nullptr && strcmp(topic, MQTT_TOPIC_TIME) == 0) {
     _saveUnixTime(payload, length);

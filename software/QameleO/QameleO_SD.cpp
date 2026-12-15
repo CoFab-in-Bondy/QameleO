@@ -222,7 +222,7 @@ bool QameleO_SD::confirmMessageSent() {
     return false;
   }
 
-  Serial.println(F("Ecriture de la position ... "));
+  Serial.print(F("Ecriture de la position ... "));
   size_t nb = this->_myFile.println(this->_nextPosition);
   this->_myFile.close();
   Serial.println(F("terminer."));

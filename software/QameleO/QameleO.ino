@@ -59,17 +59,17 @@ void setup() {
   while (!Serial);
   delay(3000);
 
-  Serial.println(F("------------------------------------> QameleO - Setup <----------------------------------------"));
+  Serial.println(F("----------------------------------------------> QameleO - Setup <--------------------------------------------------"));
   Serial.println(F("Initialisation des modules ... "));
 
   myFan.setupFan();
 
-  Serial.println(myGSM.begin() ? F("Modem GSM... -- OK ") : F("Modem GSM... -- OK "));
+  Serial.println(myGSM.begin() ? F("Modem GSM ... -- OK ") : F("Modem GSM ... -- ERROR "));
   myGSM.requestUnixTime();
 
   mySD.begin();
-  mySD.resetSD();
-  mySD.resetFileDataToSend();
+  //mySD.resetSD();
+  //mySD.resetFileDataToSend();
 
   timerSystem.setNbReboot();
   
@@ -96,7 +96,7 @@ void setup() {
 void loop() {
   
   //myGSM.loop();
-  Serial.println(F("------------------------------------> QameleO - Loop <----------------------------------------"));
+  Serial.println(F("---------------------------------------------------> QameleO - Loop <---------------------------------------------------"));
 
   timerSystem.startMyWatchdog();
   Serial.println(F("Start sensor ..."));
@@ -135,6 +135,11 @@ void loop() {
     delay(6000);    
   } else {
     mySD.saveToSDBuffer(dte);
+
+    //if (timerSystem.getNbReboot() < 2) {   // TEST : retirer après
+    //  timerSystem.reboot_now();
+    //  delay(6000);
+    //}
   }
 
 
@@ -178,7 +183,18 @@ void loop() {
         break;
       }
 
-      myDataMsg.haveUnixTime(message, sizeof(message));   // remplace millis() par la vraie date Unix
+      // 1) "millis;reboot;..." -> temps négatif écoulé depuis la mesure, reboots compris
+      if (myDataMsg.haveNegativeClock(message, timerSystem.getNbReboot(), sizeof(message)) == nullptr) {
+        Serial.print(F("Message illisible, ignore : "));
+        Serial.println(message);
+        if (!mySD.confirmMessageSent()) {
+          break;
+        }
+        continue;
+      }
+
+      // 2) temps négatif -> vraie date Unix
+      myDataMsg.haveUnixTime(message, sizeof(message));
 
       Serial.print(F("Envoie MQTT : "));
       Serial.println(message);
