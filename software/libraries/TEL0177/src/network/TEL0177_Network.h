@@ -20,6 +20,7 @@ private:
     TEL0177_AT_Core*  _at      = nullptr;   ///< Cœur AT pour les commandes.
     TEL_NetState      _state   = NET_DETACHED;  ///< État réseau interne.
     bool              _simReady      = false;   ///< SIM prête.
+    bool              _pinRejected   = false;   ///< PIN refusé : on ne le renvoie plus pour ne pas bloquer la SIM.
     bool              _networkReady  = false;   ///< Réseau prêt.
     bool              _dataReady     = false;   ///< Data prête.
     char              _ip[TEL_IP_SIZE]        = {0};  ///< Dernière IP.

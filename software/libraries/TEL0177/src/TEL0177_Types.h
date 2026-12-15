@@ -23,7 +23,8 @@ enum TEL_Status : uint8_t {
     TEL_NOT_CONNECTED,      ///< Action impossible sans connexion active
     TEL_BUFFER_OVERFLOW,    ///< Buffer trop petit ou commande tronquée
     TEL_NOT_READY,          ///< Ressource non prête, par exemple SIM verrouillée ou réseau absent
-    TEL_PARSE_ERROR         ///< Réponse reçue mais impossible à analyser
+    TEL_PARSE_ERROR,        ///< Réponse reçue mais impossible à analyser
+    TEL_SIM_LOCKED          ///< SIM bloquée (PUK requis) ou code PIN refusé, aucun nouvel essai envoyé
 };
 
 /**

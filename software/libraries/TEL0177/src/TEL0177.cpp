@@ -56,6 +56,10 @@ void TEL0177::_display(const char* expression, TEL_Status status) {
       TEL_LOGLN_ERROR("[TEL0177] %s -> TEL_PARSE_ERROR", expression);
       break;
 
+    case TEL_SIM_LOCKED:
+      TEL_LOGLN_ERROR("[TEL0177] %s -> TEL_SIM_LOCKED (PUK requis ou PIN refuse)", expression);
+      break;
+
     default:
       TEL_LOGLN_ERROR("[TEL0177] %s -> UNKNOWN_ERROR", expression);
       break;
@@ -185,6 +189,7 @@ bool TEL0177::simUnlock(const char* pin) {
 
     if (s != TEL_OK) {
         this->_display("simUnlock", s);
+        TEL_LOG_ERROR("[TEL0177] simUnlock reponse modem: %s\n", this->_at.lastResponse());
     }
 
     return this->_setLastError(s);

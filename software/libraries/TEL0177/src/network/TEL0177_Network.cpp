@@ -13,6 +13,7 @@ void TEL0177_Network::begin(TEL0177_AT_Core& at){
   this->_state = NET_DETACHED;
 
   this->_simReady = false;
+  this->_pinRejected = false;
   this->_networkReady = false;
   this->_dataReady = false;
 
@@ -50,6 +51,10 @@ TEL_Status TEL0177_Network::isSIMReady() {
 
   this->_simReady = false;
 
+  if (strstr(buffer, TEL_RESP_SIM_PUK)) {
+    return TEL_SIM_LOCKED;
+  }
+
   if (strstr(buffer, TEL_RESP_SIM_PIN)) {
     return TEL_NOT_READY;
   }
@@ -73,6 +78,7 @@ TEL_Status TEL0177_Network::unlockSIM(const char* pin) {
 
   uint32_t start = millis();
   bool pinSent = false;
+  uint8_t pinPolls = 0;
 
   while (millis() - start < TEL_TIMEOUT_NETWORK) {
     char buffer[TEL_RX_BUFFER_SIZE] = {0};
@@ -90,7 +96,19 @@ TEL_Status TEL0177_Network::unlockSIM(const char* pin) {
         return TEL_OK;
       }
 
+      if (strstr(buffer, TEL_RESP_SIM_PUK)) {
+        this->_simReady = false;
+        return TEL_SIM_LOCKED;
+      }
+
       if (strstr(buffer, TEL_RESP_SIM_PIN)) {
+        // Toujours en attente du PIN après l'envoi (ou après un refus précédent) : PIN faux.
+        if (this->_pinRejected || (pinSent && ++pinPolls >= 2)) {
+          this->_pinRejected = true;
+          this->_simReady = false;
+          return TEL_SIM_LOCKED;
+        }
+
         if (!pinSent) {
           char command[TEL_CMD_BUFFER_SIZE] = {0};
           int n = snprintf(command, sizeof(command), TEL_CMD_CPIN_UNLOCK_FMT, pin);
@@ -102,6 +120,11 @@ TEL_Status TEL0177_Network::unlockSIM(const char* pin) {
           s = this->_at->send(command, TEL_TIMEOUT_DEFAULT_AT);
           if (s != TEL_OK) {
             this->_simReady = false;
+            // ERROR / +CME ERROR en réponse au PIN : refus, on ne réessaie pas.
+            if (s == TEL_ERROR) {
+              this->_pinRejected = true;
+              return TEL_SIM_LOCKED;
+            }
             return s;
           }
 

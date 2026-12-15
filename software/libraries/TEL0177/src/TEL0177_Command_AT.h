@@ -80,6 +80,7 @@
 
 #define TEL_RESP_CPIN_READY         "+CPIN: READY"
 #define TEL_RESP_SIM_PIN            "SIM PIN"
+#define TEL_RESP_SIM_PUK            "SIM PUK"
 #define TEL_RESP_NOT_READY          "NOT READY"
 #define TEL_RESP_BUSY               "BUSY"
 
