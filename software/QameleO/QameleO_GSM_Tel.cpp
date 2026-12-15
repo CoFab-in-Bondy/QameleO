@@ -27,17 +27,51 @@ bool QameleO_GSM_Tel::begin() {
   return true;
 }
 
+// Minimum delay between two modem restarts, to limit PIN attempts and wasted time
+static const unsigned long MODEM_RESET_MIN_INTERVAL_MS = 600000UL;
+
+bool QameleO_GSM_Tel::_ensureSim() {
+  if(this->_modem.isSIMReady()) {
+    return true;
+  }
+
+  if(this->_modem.simUnlock(GSM_PIN_CODE)) {
+    return true;
+  }
+
+  bool resetAllowed = !this->_modemResetDone ||
+                      (millis() - this->_lastModemReset >= MODEM_RESET_MIN_INTERVAL_MS);
+  if(!resetAllowed) {
+    return false;
+  }
+  this->_modemResetDone = true;
+  this->_lastModemReset = millis();
+
+  Serial.println(F("SIM non detectee : redemarrage du modem ..."));
+  if(!this->_modem.reset()) {
+    return false;
+  }
+
+  // Waits for the SIM to be detected before sending the PIN again
+  for(uint8_t i = 0; i < 15; i++) {
+    if(this->_modem.isSIMReady()) {
+      return true;
+    }
+    delay(2000);
+  }
+
+  return this->_modem.simUnlock(GSM_PIN_CODE);
+}
+
 bool QameleO_GSM_Tel::_ensureData() {
   if(this->_modem.isDataConnected()) {
     return true;
   }
 
-  if(!this->_modem.isSIMReady()) {
-    if(!this->_modem.simUnlock(GSM_PIN_CODE)){ 
-      return false;
-    }
-    delay(2000);
+  if(!this->_ensureSim()) {
+    return false;
   }
+  delay(2000);
 
   for(uint8_t i = 0; i < 3; i++) {
     if(this->_modem.networkConnect(GSM_APN)) {

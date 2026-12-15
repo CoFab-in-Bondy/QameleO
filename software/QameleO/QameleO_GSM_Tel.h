@@ -14,7 +14,15 @@ class QameleO_GSM_Tel
 
     unsigned long _nbSendMeasure = 0;
 
+    bool _modemResetDone = false;           // A modem restart has already been attempted
+    unsigned long _lastModemReset = 0;      // millis() of the last modem restart attempt
 
+    /**
+     * @brief Make sure the SIM is ready, restarting the modem if it does not detect it
+     *        (e.g. SIM removed and reinserted while the modem was powered)
+     * @return true if the SIM is ready, false otherwise
+     */
+    bool _ensureSim();
 
     /**
      * 
