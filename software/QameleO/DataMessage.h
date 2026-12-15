@@ -50,18 +50,21 @@ class DataMessage
     const char * createMessage(QameleO_measure data, int nbReboot);
 
     /**
-     * @brief Replaces the message's millisecond timestamp with its reboot-adjusted value.
-     * @param msg Mutable message whose first fields are timestamp and reboot count.
-     * @param nbRebootMax Maximum reboot count used when reading the stored backup.
-     * @return The updated message, or nullptr if its fields cannot be processed.
+     * @brief Replaces "millis;reboot" by the negative time elapsed since the measure,
+     *        including the boots that happened since (see the backup file)
+     * @param msg Mutable message whose first fields are timestamp and reboot count
+     * @param nbRebootMax Current reboot count, used when reading the stored backup
+     * @param capacity Capacity of the writable message buffer
+     * @return The updated message, or nullptr (message unchanged) if it cannot be processed
      */
-    const char * haveNegativeClock(char * msg, int nbRebootMax);
+    const char * haveNegativeClock(char * msg, int nbRebootMax, size_t capacity);
 
     /**
-     * @brief Replaces the message's millisecond timestamp with Unix time in seconds.
-     * @param msg Mutable message whose first fields are timestamp and reboot count.
-     * @param capacity Capacity of the writable message buffer.
-     * @return The updated message, or nullptr if parsing or capacity checks fail.
+     * @brief Replaces the negative elapsed time at the start of the message by the Unix time
+     *        (or -1 if the Unix time is unknown). Expects the output of haveNegativeClock().
+     * @param msg Mutable message starting with the negative elapsed time in milliseconds
+     * @param capacity Capacity of the writable message buffer
+     * @return The updated message, or nullptr if parsing or capacity checks fail
      */
     const char * haveUnixTime(char * msg, size_t capacity);
 

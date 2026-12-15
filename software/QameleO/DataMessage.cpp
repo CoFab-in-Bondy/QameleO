@@ -179,12 +179,19 @@ const char * DataMessage::createMessage(QameleO_measure data, int nbReboot) {
 }
 
 /**
- * @brief Adjusts the message timestamp using the reboot-time backup.
+ * @brief Replaces "millis;reboot" by the negative time elapsed since the measure.
+ *
+ * The elapsed time includes the boots that happened after the message was created,
+ * using the millis values saved in the backup file before each reboot.
+ * Example: "3000000;10;name;1;data" -> "-720000;name;1;data".
+ * The reboot field is removed from the message.
+ *
  * @param msg Mutable message whose first fields are timestamp and reboot count.
- * @param nbRebootMax Maximum reboot count used when reading the stored backup.
- * @return The updated message, or nullptr if its fields cannot be processed.
+ * @param nbRebootMax Current reboot count, used when reading the stored backup.
+ * @param capacity Capacity of the writable message buffer.
+ * @return The updated message, or nullptr (message unchanged) if it cannot be processed.
  */
-const char* DataMessage::haveNegativeClock(char* msg, int nbRebootMax) {
+const char* DataMessage::haveNegativeClock(char* msg, int nbRebootMax, size_t capacity) {
     if (msg == nullptr)
         return nullptr;
 
@@ -234,12 +241,12 @@ const char* DataMessage::haveNegativeClock(char* msg, int nbRebootMax) {
     if (len <= 0 || len >= (int)sizeof(clockStr))
         return nullptr;
 
-    size_t oldLength = second - msg;
+    size_t restLen = strlen(second);
 
-    if ((size_t)len > oldLength)
+    if ((size_t)len + restLen + 1 > capacity)
         return nullptr;
 
-    memmove(msg + len, second, strlen(second) + 1);
+    memmove(msg + len, second, restLen + 1);
 
     memcpy(msg, clockStr, len);
 
@@ -247,10 +254,14 @@ const char* DataMessage::haveNegativeClock(char* msg, int nbRebootMax) {
 }
 
 /**
- * @brief Checks if the Unix time is set and updates the message accordingly
- * @param msg The message to update
- * @param capacity The capacity of the message buffer
- * @return The updated message as a C-string
+ * @brief Replaces the negative elapsed time at the start of the message by the Unix time.
+ *
+ * Expects the output of haveNegativeClock(), e.g. "-720000;name;1;data".
+ * If the Unix time is unknown, the timestamp becomes -1.
+ *
+ * @param msg Mutable message starting with the negative elapsed time in milliseconds.
+ * @param capacity Capacity of the writable message buffer.
+ * @return The updated message, or nullptr if parsing or capacity checks fail.
  */
 const char* DataMessage::haveUnixTime(char* msg, size_t capacity)
 {
@@ -260,12 +271,9 @@ const char* DataMessage::haveUnixTime(char* msg, size_t capacity)
   char* first = strchr(msg, ';');
   if (first == nullptr)
     return nullptr;
-  char* second = strchr(first + 1, ';');
-  if (second == nullptr)
-    return nullptr;
 
   char* endNumber = nullptr;
-  unsigned long clockMs = strtoul(msg, &endNumber, 10);
+  long elapsedMs = strtol(msg, &endNumber, 10);
   if (endNumber != first || endNumber == msg)
     return nullptr;
 
@@ -277,7 +285,7 @@ const char* DataMessage::haveUnixTime(char* msg, size_t capacity)
     Serial.println(F("Unix Time est set"));
     Serial.println(unixNow);
 
-    unsigned long age = (millis() - clockMs) / 1000;  
+    unsigned long age = elapsedMs < 0 ? (0UL - (unsigned long)elapsedMs) / 1000 : 0;
     len = snprintf(clockStr, sizeof(clockStr), "%lu", unixNow - age);
   } else {
     Serial.println(F("Unix Time n'est pas set"));
@@ -287,11 +295,11 @@ const char* DataMessage::haveUnixTime(char* msg, size_t capacity)
   if (len <= 0 || len >= (int)sizeof(clockStr))
     return nullptr;
 
-  size_t restLen = strlen(second);
+  size_t restLen = strlen(first);
   if ((size_t)len + restLen + 1 > capacity)
     return nullptr;
 
-  memmove(msg + len, second, restLen + 1);
+  memmove(msg + len, first, restLen + 1);
   memcpy(msg, clockStr, len);
   return msg;
 }
